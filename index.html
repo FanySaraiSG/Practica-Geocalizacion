@@ -1,15 +1,152 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
- <meta charset="UTF-8">
- <meta name="viewport" content="width=device-width">
- <title>Maps</title>
+    <meta charset="UTF-8">
+    <title>Chimalhuacán - Guía Local</title>
+    
+    <style>
+        /* Configuración base: Centra la tarjeta en la pantalla y define colores de fondo */
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: #fff5f5; /* Tono crema suave */
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+            min-height: 100vh;
+            margin: 0; 
+        }
+
+        /* Contenedor Principal: Define el tamaño y la división en dos columnas (Flexbox) */
+        .card { 
+            background: white; 
+            display: flex; /* Activa el diseño de columnas lado a lado */
+            width: 950px; 
+            height: 550px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 25px rgba(139,0,0,0.15); /* Sombra decorativa */
+            border-top: 8px solid #b71c1c; /* Acento rojo superior */
+            overflow: hidden; 
+        }
+
+        /* Panel Izquierdo: Controles, selectores y visualización de datos */
+        .side-info { 
+            flex: 1; /* Ocupa una parte del espacio */
+            padding: 20px; 
+            border-right: 2px solid #eee; 
+            overflow-y: auto; /* Permite scroll si la lista crece */
+        }
+
+        /* Tipografía de etiquetas y títulos */
+        h1 { color: #b71c1c; font-size: 18px; margin: 0 0 15px 0; text-transform: uppercase; text-align: center; }
+        label { font-size: 12px; font-weight: bold; color: #555; display: block; margin-top: 10px; }
+
+        /* Diseño de los Menús (Selects) */
+        select { 
+            width: 100%; 
+            padding: 8px; 
+            margin: 5px 0; 
+            border: 2px solid #d32f2f; 
+            border-radius: 8px; 
+            color: #b71c1c; 
+            cursor: pointer; 
+        }
+
+        /* Cuadro de Información: Resalta las coordenadas y dirección seleccionada */
+        .info-panel { 
+            background: #d32f2f; 
+            color: white; 
+            padding: 12px; 
+            border-radius: 12px; 
+            font-family: monospace; /* Estilo tipo terminal/consola */
+            margin: 15px 0; 
+            font-size: 13px; 
+        }
+
+        /* Color resaltado para las coordenadas geográficas */
+        #coords-text { color: #ffeb3b; font-weight: bold; }
+
+        /* Panel Derecho: Espacio dedicado exclusivamente al mapa */
+        .side-map { flex: 1.6; background: #fafafa; }
+        iframe { width: 100%; height: 100%; border: none; }
+    </style>
 </head>
 <body>
- <h1>Maps</h1>
- <iframe
-   src="https://maps.google.com/maps?q=Universidad%20Tecnológica%20de%20Nezahualcóyotl&t=&z=15&ie=UTF8&iwloc=&output=embed"
-   width="600" height="450" frameborder="0" style="border:0;"
-   allowfullscreen=""></iframe>
+
+<div class="card">
+    
+    <div class="side-info">
+        <h1>Chimalhuacán</h1>
+        
+        <label>GASTRONOMÍA:</label>
+        <select onchange="update(this)">
+            <option value="" disabled selected>Selecciona un restaurante...</option>
+            <option value="19.4104,-98.9277" data-n="La Casa de Toño" data-a="Plaza Chimalhuacán">La Casa de Toño</option>
+            <option value="19.4240,-98.9705" data-n="El Canto de la Rana" data-a="Villa Xochitenco">El Canto de la Rana</option>
+            <option value="19.4258,-98.9775" data-n="Rey del Océano" data-a="Col. Talabarteros">Marisquería Rey del Océano</option>
+            <option value="19.4115,-98.9329" data-n="Asadero Platence" data-a="Sta. María Nativitas">Asadero Platence</option>
+            <option value="19.4355,-98.9021" data-n="Carnitas El Colorín" data-a="Av. del Peñón">Carnitas El Colorín</option>
+            <option value="19.4143,-98.9363" data-n="Terraza Como Dios Manda" data-a="Barrio Nativitas">Terraza Como Dios Manda</option>
+        </select>
+
+        <label>PARQUES Y CULTURA:</label>
+        <select onchange="update(this)">
+            <option value="" disabled selected>Selecciona un sitio...</option>
+            <option value="19.4315,-98.9392" data-n="El Chimalhuache" data-a="Parque Recreativo y Albercas">Parque El Chimalhuache</option>
+            <option value="19.4325,-98.9375" data-n="Planetario Digital" data-a="Reserva El Chimalhuache">Planetario Digital</option>
+            <option value="19.4072,-98.9482" data-n="Guerrero Chimalli" data-a="Paseo Guerrero Chimalli">Estatua Guerrero Chimalli</option>
+            <option value="19.4447,-98.9048" data-n="Parque de las Naciones" data-a="Av. Central">Parque de las Naciones</option>
+            <option value="19.4192,-98.9431" data-n="Plaza de la Identidad" data-a="Centro Histórico">Plaza de la Identidad</option>
+            <option value="19.4341,-98.9365" data-n="Aviario Municipal" data-a="Zona del Chimalhuache">Aviario La Ehécatl</option>
+        </select>
+
+        <div class="info-panel">
+            <strong>COORDENADAS:</strong><br>
+            <span id="coords-text">---, ---</span><br>
+            <div id="addr-text" style="margin-top: 8px; opacity: 0.9;">Selecciona un destino para localizarlo.</div>
+        </div>
+        
+        <p style="font-size: 11px; color: #888; text-align: center; margin-top: 20px;">
+            Utiliza el menú para explorar la zona.
+        </p>
+    </div>
+
+    <div class="side-map">
+        <iframe id="map" src="about:blank"></iframe>
+    </div>
+</div>
+
+<script>
+    /**
+     * Función principal que se activa cuando el usuario cambia el valor de un select.
+     * @param {HTMLElement} sel - Recibe el elemento <select> que fue activado.
+     */
+    function update(sel) {
+        // Obtenemos la opción que el usuario seleccionó actualmente
+        const opt = sel.options[sel.selectedIndex];
+        // Extraemos las coordenadas del atributo 'value'
+        const coords = sel.value;
+        
+        // 1. ACTUALIZACIÓN DE TEXTO:
+        // Escribe las coordenadas en el panel rojo
+        document.getElementById('coords-text').innerText = coords;
+        // Extrae nombre (data-n) y dirección (data-a) para mostrarlos en el panel
+        document.getElementById('addr-text').innerHTML = `<strong>${opt.getAttribute('data-n')}</strong><br>${opt.getAttribute('data-a')}`;
+        
+        // 2. ACTUALIZACIÓN DEL MAPA:
+        // Construye la URL de Google Maps usando las coordenadas y un nivel de zoom 17
+        const mapUrl = `https://maps.google.com/maps?q=${coords}&z=17&output=embed`;
+        // Inyecta la URL en el iframe para que el mapa se mueva al lugar elegido
+        document.getElementById('map').src = mapUrl;
+
+        // 3. CONTROL DE INTERFAZ:
+        // Busca todos los menús desplegables y reinicia el que NO se está usando
+        // Esto evita que parezca que hay dos lugares seleccionados al mismo tiempo
+        const selects = document.querySelectorAll('select');
+        selects.forEach(s => { 
+            if(s !== sel) s.selectedIndex = 0; 
+        });
+    }
+</script>
+
 </body>
 </html>
